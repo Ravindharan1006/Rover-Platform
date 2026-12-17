@@ -125,6 +125,33 @@ Consult the [ArduPilot Rover motor and servo configuration
 guide](https://ardupilot.org/rover/docs/rover-motor-and-servo-configuration.html)
 when configuring or changing outputs.
 
+### Pixhawk-to-controller PWM reverse control
+
+The rover's reversible PWM control path uses a Pixhawk output connected
+to the Arduino motor-control interface. The configured neutral command
+is **1500 µs**. For a direction change, the intended command sequence is
+to return the PWM command to neutral before requesting the opposite
+direction. This supports both RC-driven operation and pre-defined
+ArduRover missions.
+
+The Arduino-side implementation is intended to manage commands without
+blocking the main loop. Where Hall-sensor feedback is implemented and
+wired, it can be used to confirm that the motor has stopped before
+allowing the opposite direction. A neutral PWM command alone does not
+prove that the motor has physically stopped.
+
+The two reverse-control sketches are:
+
+| Sketch | Purpose |
+|---|---|
+| `Pixhawk_to_Controller_PWM_Reverse.ino` | Pixhawk PWM input and reversible motor-command handling |
+| `Reverse_test.ino` | Standalone test of the reverse-command sequence |
+
+Place these files in `Rover/Pixhawk_to_Controller_PWM/` in the
+repository. Confirm the PWM input pin, neutral/deadband thresholds,
+Hall-sensor wiring and stop-confirmation logic against the actual sketch
+and hardware before powered testing.
+
 ## Motion platform setup
 
 See
